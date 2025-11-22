@@ -22,11 +22,11 @@ npm expo start
 - ✅ Real-time Open Score (0-100)
 - ✅ Score breakdown
 - ✅ Secure authentication
-- 🚧 Bank connections (coming soon)
+- ✅ Bank connections using TrueLayer
 
 ## Related
 
-Backend: [openbank-analyser](https://github.com/yourusername/openbank-analyser)
+Backend: [openbank-analyser](https://github.com/0ByteBlitz/openbank-analyser)
 
 ## License
 
