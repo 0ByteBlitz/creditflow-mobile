@@ -43,6 +43,14 @@ apiClient.interceptors.response.use(
     },
     async (error) => {
         if (error.response) {
+            const errorMessage = error.response.data?.detail || error.response.statusText;
+
+            // Don't log "insufficient data" as an error - it's expected for new users
+            if (errorMessage?.includes('Insufficient data') || errorMessage?.includes('no transactions')) {
+                // Silently pass through - the specific handler will deal with it
+                return Promise.reject(error);
+            }
+
             console.error('API Error Response:', {
                 status: error.response.status,
                 statusText: error.response.statusText,
@@ -63,7 +71,6 @@ apiClient.interceptors.response.use(
             }
 
             // Handle other HTTP errors
-            const errorMessage = error.response.data?.detail || error.response.statusText;
             console.error('API Error:', errorMessage);
         } else if (error.request) {
             // Network error

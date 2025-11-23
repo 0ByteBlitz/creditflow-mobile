@@ -14,6 +14,7 @@ export interface Account {
     updated_at: string;
     account_number: string;
     balance: number;
+    connection_id: string;
 }
 
 export const bankApi = {
@@ -25,5 +26,9 @@ export const bankApi = {
     getAccounts: async (): Promise<Account[]> => {
         const response = await apiClient.get<Account[]>('/accounts/');
         return response.data;
+    },
+
+    deleteConnection: async (connectionId: string): Promise<void> => {
+        await apiClient.delete(`/accounts/connections/${connectionId}`);
     },
 };

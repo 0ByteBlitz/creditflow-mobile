@@ -12,6 +12,7 @@ interface ScoreState {
     fetchScore: (userId: string, forceRefresh?: boolean) => Promise<void>;
     fetchHistory: (userId: string, limit?: number) => Promise<void>;
     clearError: () => void;
+    clearScore: () => void;
 }
 
 export const useScoreStore = create<ScoreState>((set) => ({
@@ -59,6 +60,18 @@ export const useScoreStore = create<ScoreState>((set) => ({
             });
         } catch (error: any) {
             const errorMessage = error.response?.data?.detail || 'Failed to fetch score';
+
+            // If insufficient data (new user), don't treat as error - just leave score null
+            if (errorMessage.includes('Insufficient data') || errorMessage.includes('no transactions')) {
+                console.log('ℹ️ New user detected - no transaction data yet. Showing empty state.');
+                set({
+                    score: null,
+                    error: null,
+                    loading: false,
+                });
+                return; // Don't throw - this is expected for new users
+            }
+
             set({
                 error: errorMessage,
                 loading: false,
@@ -91,4 +104,11 @@ export const useScoreStore = create<ScoreState>((set) => ({
     },
 
     clearError: () => set({ error: null }),
+
+    clearScore: () => set({
+        score: null,
+        history: [],
+        loading: false,
+        error: null
+    }),
 }));

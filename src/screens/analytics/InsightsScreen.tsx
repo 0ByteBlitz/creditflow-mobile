@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAnalyticsStore } from '../../store/analyticsStore';
 import Card from '../../components/common/Card';
@@ -11,125 +12,134 @@ export default function InsightsScreen() {
         fetchInsights();
     }, []);
 
-    const formatCurrency = (amount: number) => {
+    const formatCurrency = (amount: number | undefined | null) => {
+        if (amount === undefined || amount === null || isNaN(amount)) {
+            return '£0.00';
+        }
         return `£${Math.abs(amount).toFixed(2)}`;
     };
 
     return (
-        <ScrollView
-            style={styles.container}
-            refreshControl={
-                <RefreshControl refreshing={loading} onRefresh={fetchInsights} />
-            }
-        >
-            <View style={styles.header}>
-                <Text style={styles.title}>Financial Insights</Text>
-                <Text style={styles.subtitle}>Deep dive into your finances</Text>
-            </View>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+            <ScrollView
+                style={styles.container}
+                refreshControl={
+                    <RefreshControl refreshing={loading} onRefresh={fetchInsights} />
+                }
+            >
+                <View style={styles.header}>
+                    <Text style={styles.title}>Financial Insights</Text>
+                    <Text style={styles.subtitle}>Analysis of the last 3 months</Text>
+                </View>
 
-            {/* Cash Flow Section */}
-            {cashFlow && (
+                {/* Cash Flow Section */}
+                {cashFlow && (
+                    <Card style={styles.card}>
+                        <View style={styles.cardHeader}>
+                            <Ionicons name="swap-vertical" size={24} color="#6366F1" />
+                            <Text style={styles.cardTitle}>Cash Flow Analysis</Text>
+                        </View>
+
+                        <View style={styles.cashFlowRow}>
+                            <View style={styles.cashFlowItem}>
+                                <Text style={styles.label}>Monthly In</Text>
+                                <Text style={[styles.value, { color: '#10B981' }]}>
+                                    +{formatCurrency(cashFlow.monthly_average_in)}
+                                </Text>
+                            </View>
+                            <View style={styles.divider} />
+                            <View style={styles.cashFlowItem}>
+                                <Text style={styles.label}>Monthly Out</Text>
+                                <Text style={[styles.value, { color: '#EF4444' }]}>
+                                    -{formatCurrency(cashFlow.monthly_average_out)}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.netFlowContainer}>
+                            <Text style={styles.label}>Net Cash Flow</Text>
+                            <Text style={[
+                                styles.netValue,
+                                { color: cashFlow.net_cash_flow >= 0 ? '#10B981' : '#EF4444' }
+                            ]}>
+                                {cashFlow.net_cash_flow >= 0 ? '+' : '-'}{formatCurrency(cashFlow.net_cash_flow)}
+                            </Text>
+                        </View>
+                    </Card>
+                )}
+
+                {/* Recurring Payments */}
                 <Card style={styles.card}>
                     <View style={styles.cardHeader}>
-                        <Ionicons name="swap-vertical" size={24} color="#6366F1" />
-                        <Text style={styles.cardTitle}>Cash Flow Analysis</Text>
+                        <Ionicons name="calendar" size={24} color="#F59E0B" />
+                        <Text style={styles.cardTitle}>Recurring Payments</Text>
                     </View>
 
-                    <View style={styles.cashFlowRow}>
-                        <View style={styles.cashFlowItem}>
-                            <Text style={styles.label}>Monthly In</Text>
-                            <Text style={[styles.value, { color: '#10B981' }]}>
-                                +{formatCurrency(cashFlow.monthly_average_in)}
-                            </Text>
-                        </View>
-                        <View style={styles.divider} />
-                        <View style={styles.cashFlowItem}>
-                            <Text style={styles.label}>Monthly Out</Text>
-                            <Text style={[styles.value, { color: '#EF4444' }]}>
-                                -{formatCurrency(cashFlow.monthly_average_out)}
-                            </Text>
-                        </View>
-                    </View>
-
-                    <View style={styles.netFlowContainer}>
-                        <Text style={styles.label}>Net Cash Flow</Text>
-                        <Text style={[
-                            styles.netValue,
-                            { color: cashFlow.net_cash_flow >= 0 ? '#10B981' : '#EF4444' }
-                        ]}>
-                            {cashFlow.net_cash_flow >= 0 ? '+' : '-'}{formatCurrency(cashFlow.net_cash_flow)}
-                        </Text>
-                    </View>
+                    {recurringPayments.length > 0 ? (
+                        recurringPayments.map((payment, index) => (
+                            <View key={index} style={styles.paymentItem}>
+                                <View>
+                                    <Text style={styles.merchantName}>{payment.merchant}</Text>
+                                    <Text style={styles.frequency}>{payment.frequency}</Text>
+                                </View>
+                                <Text style={styles.paymentAmount}>{formatCurrency(payment.avg_amount)}</Text>
+                            </View>
+                        ))
+                    ) : (
+                        <Text style={styles.emptyText}>No recurring payments detected</Text>
+                    )}
                 </Card>
-            )}
 
-            {/* Recurring Payments */}
-            <Card style={styles.card}>
-                <View style={styles.cardHeader}>
-                    <Ionicons name="calendar" size={24} color="#F59E0B" />
-                    <Text style={styles.cardTitle}>Recurring Payments</Text>
-                </View>
-
-                {recurringPayments.length > 0 ? (
-                    recurringPayments.map((payment, index) => (
-                        <View key={index} style={styles.paymentItem}>
-                            <View>
-                                <Text style={styles.merchantName}>{payment.merchant}</Text>
-                                <Text style={styles.frequency}>{payment.frequency}</Text>
-                            </View>
-                            <Text style={styles.paymentAmount}>{formatCurrency(payment.avg_amount)}</Text>
-                        </View>
-                    ))
-                ) : (
-                    <Text style={styles.emptyText}>No recurring payments detected</Text>
-                )}
-            </Card>
-
-            {/* Red Flags */}
-            <Card style={styles.card}>
-                <View style={styles.cardHeader}>
-                    <Ionicons name="warning" size={24} color="#EF4444" />
-                    <Text style={styles.cardTitle}>Risk Factors</Text>
-                </View>
-
-                {redFlags && redFlags.red_flag_count > 0 ? (
-                    <>
-                        {redFlags.gambling.length > 0 && (
-                            <View style={styles.riskGroup}>
-                                <Text style={styles.riskLabel}>Gambling Activity</Text>
-                                {redFlags.gambling.map((item, index) => (
-                                    <View key={index} style={styles.riskItem}>
-                                        <Text style={styles.riskDesc}>{item.description}</Text>
-                                        <Text style={styles.riskAmount}>{formatCurrency(item.amount)}</Text>
-                                    </View>
-                                ))}
-                            </View>
-                        )}
-
-                        {redFlags.overdraft_fees.length > 0 && (
-                            <View style={styles.riskGroup}>
-                                <Text style={styles.riskLabel}>Overdraft Fees</Text>
-                                {redFlags.overdraft_fees.map((item, index) => (
-                                    <View key={index} style={styles.riskItem}>
-                                        <Text style={styles.riskDesc}>Overdraft Fee</Text>
-                                        <Text style={styles.riskAmount}>{formatCurrency(item.amount)}</Text>
-                                    </View>
-                                ))}
-                            </View>
-                        )}
-                    </>
-                ) : (
-                    <View style={styles.cleanSlate}>
-                        <Ionicons name="checkmark-circle" size={48} color="#10B981" />
-                        <Text style={styles.cleanText}>No financial red flags detected!</Text>
+                {/* Red Flags */}
+                <Card style={styles.card}>
+                    <View style={styles.cardHeader}>
+                        <Ionicons name="warning" size={24} color="#EF4444" />
+                        <Text style={styles.cardTitle}>Risk Factors</Text>
                     </View>
-                )}
-            </Card>
-        </ScrollView>
+
+                    {redFlags && redFlags.red_flag_count > 0 ? (
+                        <>
+                            {redFlags.gambling.length > 0 && (
+                                <View style={styles.riskGroup}>
+                                    <Text style={styles.riskLabel}>Gambling Activity</Text>
+                                    {redFlags.gambling.map((item, index) => (
+                                        <View key={index} style={styles.riskItem}>
+                                            <Text style={styles.riskDesc}>{item.description}</Text>
+                                            <Text style={styles.riskAmount}>{formatCurrency(item.amount)}</Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            )}
+
+                            {redFlags.overdraft_fees.length > 0 && (
+                                <View style={styles.riskGroup}>
+                                    <Text style={styles.riskLabel}>Overdraft Fees</Text>
+                                    {redFlags.overdraft_fees.map((item, index) => (
+                                        <View key={index} style={styles.riskItem}>
+                                            <Text style={styles.riskDesc}>Overdraft Fee</Text>
+                                            <Text style={styles.riskAmount}>{formatCurrency(item.amount)}</Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            )}
+                        </>
+                    ) : (
+                        <View style={styles.cleanSlate}>
+                            <Ionicons name="checkmark-circle" size={48} color="#10B981" />
+                            <Text style={styles.cleanText}>No financial red flags detected!</Text>
+                        </View>
+                    )}
+                </Card>
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+    },
     container: {
         flex: 1,
         backgroundColor: '#F9FAFB',

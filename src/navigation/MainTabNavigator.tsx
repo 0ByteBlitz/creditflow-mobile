@@ -7,7 +7,7 @@ import { MainTabParamList } from './types';
 import DashboardScreen from '../screens/dashboard/DashboardScreen';
 import TransactionsScreen from '../screens/transactions/TransactionsScreen';
 import BankAccountsScreen from '../screens/accounts/BankAccountsScreen';
-import SettingsScreen from '../screens/settings/SettingsScreen';
+import ProfileScreen from '../screens/settings/ProfileScreen';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -32,8 +32,8 @@ export default function MainTabNavigator() {
                         iconName = focused ? 'list' : 'list-outline';
                     } else if (route.name === 'BankAccounts') {
                         iconName = focused ? 'wallet' : 'wallet-outline';
-                    } else if (route.name === 'Settings') {
-                        iconName = focused ? 'settings' : 'settings-outline';
+                    } else if (route.name === 'Profile') {
+                        iconName = focused ? 'person' : 'person-outline';
                     } else {
                         iconName = 'help-circle';
                     }
@@ -58,9 +58,9 @@ export default function MainTabNavigator() {
                 options={{ title: 'Accounts' }}
             />
             <Tab.Screen
-                name="Settings"
-                component={SettingsScreen}
-                options={{ title: 'Settings' }}
+                name="Profile"
+                component={ProfileScreen}
+                options={{ title: 'Profile' }}
             />
         </Tab.Navigator>
     );

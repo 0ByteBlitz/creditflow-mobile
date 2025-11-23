@@ -2,6 +2,9 @@ import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
 import apiClient from '../api/client';
 import { User, AuthResponse } from '../types';
+import { useScoreStore } from './scoreStore';
+import { useAccountStore } from './accountStore';
+import { useTransactionStore } from './transactionStore';
 
 interface AuthState {
     isAuthenticated: boolean;
@@ -17,7 +20,7 @@ interface AuthState {
     clearError: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
     isAuthenticated: false,
     user: null,
     loading: true,
@@ -86,10 +89,17 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
     },
 
+
+
     logout: async () => {
         try {
             // Clear token from secure storage
             await SecureStore.deleteItemAsync('auth_token');
+
+            // Clear all other stores
+            useScoreStore.getState().clearScore();
+            useAccountStore.getState().clearAccounts();
+            useTransactionStore.getState().clearTransactions();
 
             set({
                 isAuthenticated: false,
@@ -119,12 +129,9 @@ export const useAuthStore = create<AuthState>((set) => ({
             }
         } catch (error) {
             // Token invalid or expired
-            await SecureStore.deleteItemAsync('auth_token');
-            set({
-                isAuthenticated: false,
-                user: null,
-                loading: false,
-            });
+            console.log('checkAuth failed, logging out...');
+            await get().logout(); // Use logout to clear everything
+            set({ loading: false });
         }
     },
 

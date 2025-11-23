@@ -1,44 +1,40 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../../store/authStore';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { useAuthStore } from '../../store/authStore';
+import Card from '../../components/common/Card';
 
 export default function SettingsScreen() {
-    const { user, logout } = useAuthStore();
+    const { logout } = useAuthStore();
+    const navigation = useNavigation<any>();
 
     const handleLogout = () => {
         Alert.alert(
-            "Logout",
-            "Are you sure you want to logout?",
+            'Logout',
+            'Are you sure you want to logout?',
             [
-                { text: "Cancel", style: "cancel" },
+                { text: 'Cancel', style: 'cancel' },
                 {
-                    text: "Logout",
-                    style: "destructive",
-                    onPress: async () => await logout()
+                    text: 'Logout',
+                    style: 'destructive',
+                    onPress: async () => {
+                        await logout();
+                    }
                 }
             ]
         );
     };
 
-    const getInitials = (name: string) => {
-        return name
-            ?.split(' ')
-            .map(n => n[0])
-            .join('')
-            .toUpperCase()
-            .slice(0, 2) || '??';
-    };
-
-    const SettingItem = ({ icon, title, subtitle, onPress, color = '#1F2937' }: any) => (
-        <TouchableOpacity style={styles.itemContainer} onPress={onPress}>
-            <View style={[styles.iconContainer, { backgroundColor: '#F3F4F6' }]}>
-                <Ionicons name={icon} size={22} color={color} />
-            </View>
-            <View style={styles.itemContent}>
-                <Text style={[styles.itemTitle, { color }]}>{title}</Text>
-                {subtitle && <Text style={styles.itemSubtitle}>{subtitle}</Text>}
+    const MenuItem = ({ icon, title, subtitle, onPress }: any) => (
+        <TouchableOpacity style={styles.menuItem} onPress={onPress}>
+            <View style={styles.menuLeft}>
+                <Ionicons name={icon} size={22} color="#6B7280" />
+                <View style={styles.menuTextContainer}>
+                    <Text style={styles.menuText}>{title}</Text>
+                    {subtitle && <Text style={styles.menuSubtext}>{subtitle}</Text>}
+                </View>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
         </TouchableOpacity>
@@ -46,72 +42,93 @@ export default function SettingsScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                {/* Header Profile Section */}
+            <ScrollView>
                 <View style={styles.header}>
-                    <View style={styles.avatarContainer}>
-                        <Text style={styles.avatarText}>{getInitials(user?.full_name || '')}</Text>
-                    </View>
-                    <Text style={styles.name}>{user?.full_name}</Text>
-                    <Text style={styles.email}>{user?.email}</Text>
-                    <View style={styles.badge}>
-                        <Text style={styles.badgeText}>Free Plan</Text>
-                    </View>
+                    <Text style={styles.title}>Settings</Text>
                 </View>
 
-                {/* Account Section */}
+                {/* App Preferences */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionHeader}>Account</Text>
-                    <SettingItem
-                        icon="person-outline"
-                        title="Personal Details"
-                        onPress={() => { }}
-                    />
-                    <SettingItem
-                        icon="lock-closed-outline"
-                        title="Security"
-                        subtitle="Password, 2FA"
-                        onPress={() => { }}
-                    />
+                    <Text style={styles.sectionTitle}>PREFERENCES</Text>
+                    <Card style={styles.menuCard}>
+                        <MenuItem
+                            icon="notifications-outline"
+                            title="Notifications"
+                            subtitle="Manage notification preferences"
+                            onPress={() => Alert.alert('Coming Soon', 'Notification settings will be available soon')}
+                        />
+                        <MenuItem
+                            icon="moon-outline"
+                            title="Appearance"
+                            subtitle="Light mode"
+                            onPress={() => Alert.alert('Coming Soon', 'Theme settings will be available soon')}
+                        />
+                        <MenuItem
+                            icon="language-outline"
+                            title="Language"
+                            subtitle="English"
+                            onPress={() => Alert.alert('Coming Soon', 'Language settings will be available soon')}
+                        />
+                    </Card>
                 </View>
 
-                {/* Preferences Section */}
+                {/* Data & Privacy */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionHeader}>Preferences</Text>
-                    <SettingItem
-                        icon="notifications-outline"
-                        title="Notifications"
-                        onPress={() => { }}
-                    />
-                    <SettingItem
-                        icon="moon-outline"
-                        title="Appearance"
-                        subtitle="Light Mode"
-                        onPress={() => { }}
-                    />
+                    <Text style={styles.sectionTitle}>DATA & PRIVACY</Text>
+                    <Card style={styles.menuCard}>
+                        <MenuItem
+                            icon="shield-checkmark-outline"
+                            title="Privacy Policy"
+                            onPress={() => Alert.alert('Privacy Policy', 'Your data is encrypted and secure. We never share your information.')}
+                        />
+                        <MenuItem
+                            icon="document-text-outline"
+                            title="Terms of Service"
+                            onPress={() => Alert.alert('Terms of Service', 'Please read our terms and conditions.')}
+                        />
+                        <MenuItem
+                            icon="finger-print-outline"
+                            title="Data Usage"
+                            subtitle="Last synced: Today"
+                            onPress={() => Alert.alert('Data Usage', '90 days of transaction data analyzed')}
+                        />
+                    </Card>
                 </View>
 
-                {/* Support Section */}
+                {/* Support & About */}
                 <View style={styles.section}>
-                    <Text style={styles.sectionHeader}>Support</Text>
-                    <SettingItem
-                        icon="help-circle-outline"
-                        title="Help Center"
-                        onPress={() => { }}
-                    />
-                    <SettingItem
-                        icon="document-text-outline"
-                        title="Terms & Privacy"
-                        onPress={() => { }}
-                    />
+                    <Text style={styles.sectionTitle}>SUPPORT</Text>
+                    <Card style={styles.menuCard}>
+                        <MenuItem
+                            icon="help-circle-outline"
+                            title="Help Center"
+                            onPress={() => Alert.alert('Help', 'Visit our help center for support')}
+                        />
+                        <MenuItem
+                            icon="information-circle-outline"
+                            title="About Open Score"
+                            onPress={() => Alert.alert('Open Score', 'Open Score is a transparent credit scoring system based on your banking data.')}
+                        />
+                        <MenuItem
+                            icon="bug-outline"
+                            title="Report a Problem"
+                            onPress={() => Alert.alert('Report', 'Contact support@openscore.com')}
+                        />
+                    </Card>
                 </View>
 
-                {/* Logout Button */}
-                <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-                    <Text style={styles.logoutText}>Log Out</Text>
-                </TouchableOpacity>
+                {/* Logout */}
+                <Card style={styles.logoutCard}>
+                    <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+                        <Ionicons name="log-out-outline" size={22} color="#EF4444" />
+                        <Text style={styles.logoutText}>Logout</Text>
+                    </TouchableOpacity>
+                </Card>
 
-                <Text style={styles.versionText}>Version 1.0.0</Text>
+                <View style={styles.footer}>
+                    <Text style={styles.footerText}>Version 1.0.0</Text>
+                    <Text style={styles.footerText}>© 2025 CreditFlow</Text>
+                </View>
             </ScrollView>
         </SafeAreaView>
     );
@@ -120,122 +137,85 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FAFAFA',
-    },
-    scrollContent: {
-        paddingBottom: 40,
+        backgroundColor: '#F9FAFB',
     },
     header: {
-        alignItems: 'center',
-        paddingVertical: 32,
-        backgroundColor: '#FFFFFF',
-        borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
-        marginBottom: 24,
+        paddingHorizontal: 24,
+        paddingVertical: 20,
     },
-    avatarContainer: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        backgroundColor: '#7C3AED', // Purple
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 16,
-        shadowColor: '#7C3AED',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
-        elevation: 4,
-    },
-    avatarText: {
-        fontSize: 32,
+    title: {
+        fontSize: 28,
         fontWeight: '700',
-        color: '#FFFFFF',
-    },
-    name: {
-        fontSize: 24,
-        fontWeight: '700',
-        color: '#1F2937',
-        marginBottom: 4,
-    },
-    email: {
-        fontSize: 16,
-        color: '#6B7280',
-        marginBottom: 12,
-    },
-    badge: {
-        paddingHorizontal: 12,
-        paddingVertical: 4,
-        backgroundColor: '#FEF3C7', // Gold/Yellow light
-        borderRadius: 12,
-    },
-    badgeText: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: '#D97706', // Gold/Yellow dark
+        color: '#111827',
     },
     section: {
-        backgroundColor: '#FFFFFF',
         marginBottom: 24,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: '#F3F4F6',
     },
-    sectionHeader: {
-        fontSize: 14,
+    sectionTitle: {
+        fontSize: 12,
         fontWeight: '600',
-        color: '#6B7280',
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-        paddingHorizontal: 24,
-        paddingTop: 16,
-        paddingBottom: 8,
+        color: '#9CA3AF',
+        marginLeft: 24,
+        marginBottom: 12,
+        letterSpacing: 0.5,
     },
-    itemContainer: {
+    menuCard: {
+        marginHorizontal: 24,
+        padding: 0,
+        overflow: 'hidden',
+    },
+    menuItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 16,
-        paddingHorizontal: 24,
+        justifyContent: 'space-between',
+        padding: 16,
         borderBottomWidth: 1,
         borderBottomColor: '#F3F4F6',
     },
-    iconContainer: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        justifyContent: 'center',
+    menuLeft: {
+        flexDirection: 'row',
         alignItems: 'center',
-        marginRight: 16,
+        flex: 1,
+        gap: 12,
     },
-    itemContent: {
+    menuTextContainer: {
         flex: 1,
     },
-    itemTitle: {
+    menuText: {
         fontSize: 16,
-        fontWeight: '500',
         color: '#1F2937',
+        fontWeight: '500',
     },
-    itemSubtitle: {
+    menuSubtext: {
         fontSize: 13,
         color: '#9CA3AF',
         marginTop: 2,
     },
-    logoutButton: {
+    logoutCard: {
         marginHorizontal: 24,
-        paddingVertical: 16,
-        backgroundColor: '#FEE2E2',
-        borderRadius: 12,
-        alignItems: 'center',
         marginBottom: 24,
+        padding: 0,
+        overflow: 'hidden',
+    },
+    logoutButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+        gap: 8,
     },
     logoutText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#DC2626',
+        color: '#EF4444',
     },
-    versionText: {
-        textAlign: 'center',
+    footer: {
+        alignItems: 'center',
+        paddingVertical: 32,
+    },
+    footerText: {
         fontSize: 12,
         color: '#9CA3AF',
+        marginTop: 4,
     },
 });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, RefreshControl } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { PieChart } from 'react-native-chart-kit';
 import { Ionicons } from '@expo/vector-icons';
 import { useAnalyticsStore } from '../../store/analyticsStore';
@@ -38,80 +39,87 @@ export default function SpendingCategoriesScreen() {
     const sortedCategories = [...categories].sort((a, b) => b.total_amount - a.total_amount);
 
     return (
-        <ScrollView
-            style={styles.container}
-            refreshControl={
-                <RefreshControl refreshing={loading} onRefresh={() => fetchCategories(type)} />
-            }
-        >
-            <View style={styles.header}>
-                <Text style={styles.title}>Spending Breakdown</Text>
-                <Text style={styles.subtitle}>Where your money goes</Text>
-            </View>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+            <ScrollView
+                style={styles.container}
+                refreshControl={
+                    <RefreshControl refreshing={loading} onRefresh={() => fetchCategories(type)} />
+                }
+            >
+                <View style={styles.header}>
+                    <Text style={styles.title}>Spending Breakdown</Text>
+                    <Text style={styles.subtitle}>Last 3 months of transactions</Text>
+                </View>
 
-            {/* Type Toggle */}
-            <View style={styles.toggleContainer}>
-                <TouchableOpacity
-                    style={[styles.toggleButton, type === 'DEBIT' && styles.activeToggle]}
-                    onPress={() => setType('DEBIT')}
-                >
-                    <Text style={[styles.toggleText, type === 'DEBIT' && styles.activeToggleText]}>Expenses</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={[styles.toggleButton, type === 'CREDIT' && styles.activeToggle]}
-                    onPress={() => setType('CREDIT')}
-                >
-                    <Text style={[styles.toggleText, type === 'CREDIT' && styles.activeToggleText]}>Income</Text>
-                </TouchableOpacity>
-            </View>
+                {/* Type Toggle */}
+                <View style={styles.toggleContainer}>
+                    <TouchableOpacity
+                        style={[styles.toggleButton, type === 'DEBIT' && styles.activeToggle]}
+                        onPress={() => setType('DEBIT')}
+                    >
+                        <Text style={[styles.toggleText, type === 'DEBIT' && styles.activeToggleText]}>Expenses</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={[styles.toggleButton, type === 'CREDIT' && styles.activeToggle]}
+                        onPress={() => setType('CREDIT')}
+                    >
+                        <Text style={[styles.toggleText, type === 'CREDIT' && styles.activeToggleText]}>Income</Text>
+                    </TouchableOpacity>
+                </View>
 
-            {categories.length > 0 ? (
-                <>
-                    <View style={styles.chartContainer}>
-                        <PieChart
-                            data={chartData}
-                            width={screenWidth - 48}
-                            height={220}
-                            chartConfig={{
-                                color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-                            }}
-                            accessor="population"
-                            backgroundColor="transparent"
-                            paddingLeft="15"
-                            absolute
-                            hasLegend={false}
-                        />
-                    </View>
+                {categories.length > 0 ? (
+                    <>
+                        <View style={styles.chartContainer}>
+                            <PieChart
+                                data={chartData}
+                                width={screenWidth - 48}
+                                height={220}
+                                chartConfig={{
+                                    color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                                }}
+                                accessor="population"
+                                backgroundColor="transparent"
+                                paddingLeft="0"
+                                center={[10, 0]}
+                                absolute
+                                hasLegend={false}
+                            />
+                        </View>
 
-                    <View style={styles.listContainer}>
-                        {sortedCategories.map((cat, index) => (
-                            <View key={index} style={styles.listItem}>
-                                <View style={styles.itemLeft}>
-                                    <View style={[styles.colorDot, { backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }]} />
-                                    <View>
-                                        <Text style={styles.categoryName}>{cat.category}</Text>
-                                        <Text style={styles.transactionCount}>{cat.transaction_count} transactions</Text>
+                        <View style={styles.listContainer}>
+                            {sortedCategories.map((cat, index) => (
+                                <View key={index} style={styles.listItem}>
+                                    <View style={styles.itemLeft}>
+                                        <View style={[styles.colorDot, { backgroundColor: CHART_COLORS[index % CHART_COLORS.length] }]} />
+                                        <View>
+                                            <Text style={styles.categoryName}>{cat.category}</Text>
+                                            <Text style={styles.transactionCount}>{cat.transaction_count} transactions</Text>
+                                        </View>
+                                    </View>
+                                    <View style={styles.itemRight}>
+                                        <Text style={styles.amount}>£{cat.total_amount.toFixed(2)}</Text>
+                                        <Text style={styles.percentage}>{cat.percentage.toFixed(1)}%</Text>
                                     </View>
                                 </View>
-                                <View style={styles.itemRight}>
-                                    <Text style={styles.amount}>£{cat.total_amount.toFixed(2)}</Text>
-                                    <Text style={styles.percentage}>{cat.percentage.toFixed(1)}%</Text>
-                                </View>
-                            </View>
-                        ))}
+                            ))}
+                        </View>
+                    </>
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <Ionicons name="pie-chart-outline" size={64} color="#9CA3AF" />
+                        <Text style={styles.emptyText}>No data available for this period</Text>
                     </View>
-                </>
-            ) : (
-                <View style={styles.emptyContainer}>
-                    <Ionicons name="pie-chart-outline" size={64} color="#9CA3AF" />
-                    <Text style={styles.emptyText}>No data available for this period</Text>
-                </View>
-            )}
-        </ScrollView>
+                )}
+            </ScrollView>
+        </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#FFFFFF',
+    },
     container: {
         flex: 1,
         backgroundColor: '#F9FAFB',

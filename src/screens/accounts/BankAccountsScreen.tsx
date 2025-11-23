@@ -6,23 +6,16 @@ import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { bankApi, Account } from '../../api/bank';
 import { Ionicons } from '@expo/vector-icons';
+import { useAccountStore } from '../../store/accountStore';
+import { useScoreStore } from '../../store/scoreStore';
+import { useAuthStore } from '../../store/authStore';
+import { useTransactionStore } from '../../store/transactionStore';
 
 export default function BankAccountsScreen() {
-    const [accounts, setAccounts] = useState<Account[]>([]);
-    const [loading, setLoading] = useState(false);
+    const { accounts, loading, fetchAccounts, removeConnection } = useAccountStore();
+    const { fetchScore } = useScoreStore();
+    const { user } = useAuthStore();
     const [connecting, setConnecting] = useState(false);
-
-    const fetchAccounts = async () => {
-        setLoading(true);
-        try {
-            const data = await bankApi.getAccounts();
-            setAccounts(data);
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setLoading(false);
-        }
-    };
 
     useFocusEffect(
         useCallback(() => {
@@ -35,12 +28,15 @@ export default function BankAccountsScreen() {
             if (event.url.includes('connect-success')) {
                 Alert.alert('Success', 'Bank account connected successfully!');
                 fetchAccounts();
+                if (user) fetchScore(user.id, true);
             } else if (event.url.includes('connect-error')) {
                 Alert.alert('Error', 'Failed to connect bank account.');
             }
         };
 
         const subscription = Linking.addEventListener('url', handleDeepLink);
+
+        // Only check initial URL once on mount
         Linking.getInitialURL().then((url: string | null) => {
             if (url) handleDeepLink({ url });
         });
@@ -48,7 +44,7 @@ export default function BankAccountsScreen() {
         return () => {
             subscription.remove();
         };
-    }, []);
+    }, []); // Empty deps = only run on mount
 
     const handleConnect = async () => {
         setConnecting(true);
@@ -63,7 +59,7 @@ export default function BankAccountsScreen() {
         }
     };
 
-    const handleRemoveConnection = (provider: string) => {
+    const handleRemoveConnection = (provider: string, connectionId: string) => {
         Alert.alert(
             'Remove Connection',
             `Are you sure you want to remove all accounts from ${provider}?`,
@@ -72,7 +68,22 @@ export default function BankAccountsScreen() {
                 {
                     text: 'Remove',
                     style: 'destructive',
-                    onPress: () => Alert.alert('Coming Soon', 'This feature will be available in the next update.')
+                    onPress: async () => {
+                        try {
+                            await removeConnection(connectionId);
+
+                            // Clear transactions and score from stores
+                            useTransactionStore.getState().clearTransactions();
+                            useScoreStore.getState().clearScore();
+
+                            Alert.alert('Success', 'Connection removed.');
+
+                            // Refresh score (will show "no data" state)
+                            if (user) fetchScore(user.id, true);
+                        } catch (error) {
+                            Alert.alert('Error', 'Failed to remove connection.');
+                        }
+                    }
                 }
             ]
         );
@@ -93,22 +104,28 @@ export default function BankAccountsScreen() {
         data: groupedAccounts[provider]
     }));
 
-    const renderSectionHeader = ({ section: { title } }: { section: { title: string } }) => (
-        <View style={styles.sectionHeader}>
-            <View style={styles.providerInfo}>
-                <View style={styles.providerIcon}>
-                    <Text style={styles.providerInitial}>{title.charAt(0)}</Text>
+    const renderSectionHeader = ({ section: { title, data } }: { section: { title: string, data: Account[] } }) => {
+        const connectionId = data[0]?.connection_id;
+
+        return (
+            <View style={styles.sectionHeader}>
+                <View style={styles.providerInfo}>
+                    <View style={styles.providerIcon}>
+                        <Text style={styles.providerInitial}>{title.charAt(0)}</Text>
+                    </View>
+                    <Text style={styles.providerName}>{title}</Text>
                 </View>
-                <Text style={styles.providerName}>{title}</Text>
+                {connectionId && (
+                    <TouchableOpacity
+                        onPress={() => handleRemoveConnection(title, connectionId)}
+                        style={styles.removeButton}
+                    >
+                        <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    </TouchableOpacity>
+                )}
             </View>
-            <TouchableOpacity
-                onPress={() => handleRemoveConnection(title)}
-                style={styles.removeButton}
-            >
-                <Ionicons name="trash-outline" size={20} color="#EF4444" />
-            </TouchableOpacity>
-        </View>
-    );
+        );
+    };
 
     const renderItem = ({ item, index }: { item: Account, index: number }) => {
         // Alternate gradients based on index

@@ -4,23 +4,27 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useAuthStore } from '../../store/authStore';
 import { useScoreStore } from '../../store/scoreStore';
+import { useAccountStore } from '../../store/accountStore';
 import Card from '../../components/common/Card';
 import CircularScore from '../../components/common/CircularScore';
 
 export default function DashboardScreen() {
     const { user } = useAuthStore();
     const { score, loading, fetchScore } = useScoreStore();
+    const { accounts, fetchAccounts } = useAccountStore();
     const navigation = useNavigation<any>();
 
     useEffect(() => {
         if (user) {
             fetchScore(user.id);
+            fetchAccounts();
         }
     }, [user]);
 
     const handleRefresh = () => {
         if (user) {
             fetchScore(user.id, true);
+            fetchAccounts();
         }
     };
 
@@ -32,6 +36,10 @@ export default function DashboardScreen() {
         return '#EF4444';
     };
 
+    // Show loading if: actively loading OR (no score but has accounts - calculating)
+    const shouldShowLoading = loading || (!score && accounts.length > 0);
+    const shouldShowEmpty = !loading && !score && accounts.length === 0;
+
     return (
         <ScrollView
             style={styles.container}
@@ -42,14 +50,11 @@ export default function DashboardScreen() {
             <View style={styles.header}>
                 <View>
                     <Text style={styles.greeting}>Hello, {user?.full_name?.split(' ')[0]}!</Text>
-                    <Text style={styles.subtitle}>Your Financial Health</Text>
+                    <Text style={styles.subtitle}>Based on 3 months of data</Text>
                 </View>
-                <TouchableOpacity style={styles.profileButton}>
-                    <Ionicons name="person-circle-outline" size={32} color="#4B5563" />
-                </TouchableOpacity>
             </View>
 
-            {loading && !score ? (
+            {shouldShowLoading ? (
                 <View style={styles.loadingContainer}>
                     <ActivityIndicator size="large" color="#6366F1" />
                     <Text style={styles.loadingText}>Calculating your credit score...</Text>
@@ -132,7 +137,7 @@ export default function DashboardScreen() {
                         ))}
                     </Card>
                 </>
-            ) : (
+            ) : shouldShowEmpty ? (
                 <Card style={styles.emptyCard}>
                     <View style={styles.emptyIconContainer}>
                         <Ionicons name="analytics-outline" size={64} color="#9CA3AF" />
@@ -148,7 +153,7 @@ export default function DashboardScreen() {
                         <Text style={styles.connectButtonText}>Connect Bank</Text>
                     </TouchableOpacity>
                 </Card>
-            )}
+            ) : null}
         </ScrollView>
     );
 }

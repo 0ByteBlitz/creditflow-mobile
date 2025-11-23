@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { useAuthStore } from '../store/authStore';
 import { RootStackParamList } from './types';
+import * as Linking from 'expo-linking';
 
 // Import screens
 import WelcomeScreen from '../screens/auth/WelcomeScreen';
@@ -11,10 +12,11 @@ import LoginScreen from '../screens/auth/LoginScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
 import MainTabNavigator from './MainTabNavigator';
 import SettingsScreen from '../screens/settings/SettingsScreen';
+import ProfileScreen from '../screens/settings/ProfileScreen';
+import SpendingCategoriesScreen from '../screens/analytics/SpendingCategoriesScreen';
+import InsightsScreen from '../screens/analytics/InsightsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-
-import * as Linking from 'expo-linking';
 
 const linking = {
     prefixes: [Linking.createURL('/'), 'creditflow://'],
@@ -58,8 +60,9 @@ export default function AppNavigator() {
                     // Main Stack
                     <>
                         <Stack.Screen name="MainTab" component={MainTabNavigator} />
-                        {/* Other screens that should be pushed on top of tabs */}
-                        {/* <Stack.Screen name="ScoreDetails" component={ScoreDetailsScreen} /> */}
+                        {/* Modal screens that should be pushed on top of tabs */}
+                        <Stack.Screen name="SpendingCategories" component={SpendingCategoriesScreen} />
+                        <Stack.Screen name="Insights" component={InsightsScreen} />
                         <Stack.Screen name="Settings" component={SettingsScreen} />
                     </>
                 )}

@@ -13,10 +13,23 @@ export interface Transaction {
     status: string;
 }
 
+export interface TransactionFilters {
+    search?: string;
+    category?: string;
+    from_date?: string;
+    to_date?: string;
+    min_amount?: number;
+    max_amount?: number;
+}
+
 export const transactionsApi = {
-    getAll: async (limit = 50, offset = 0): Promise<Transaction[]> => {
+    getAll: async (limit = 50, offset = 0, filters?: TransactionFilters): Promise<Transaction[]> => {
         const response = await apiClient.get<Transaction[]>('/transactions/', {
-            params: { limit, offset },
+            params: {
+                limit,
+                offset,
+                ...filters
+            },
         });
         return response.data;
     },

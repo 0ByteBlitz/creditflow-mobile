@@ -3,7 +3,7 @@ export type MainTabParamList = {
     Dashboard: undefined;
     Transactions: undefined;
     BankAccounts: undefined;
-    Settings: undefined;
+    Profile: undefined;
 };
 
 // Navigation Types
@@ -18,4 +18,6 @@ export type RootStackParamList = {
     ConnectBank: undefined;
     Settings: undefined; // Keep for direct access if needed
     Profile: undefined;
+    SpendingCategories: undefined;
+    Insights: undefined;
 };
